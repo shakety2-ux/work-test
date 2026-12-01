@@ -30,7 +30,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; display: flex; flex-direction: column; }
 
   .tabs { flex: none; display: flex; gap: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px 4px; }
-  .tabs button { flex: 1; font: 700 15px var(--body); padding: 8px 0; border-radius: 999px; cursor: pointer; background: var(--card); color: var(--accent-ink); border: 1.5px solid var(--line); }
+  .tabs button { flex: 1; font: 700 14px var(--body); padding: 8px 0; border-radius: 999px; cursor: pointer; background: var(--card); color: var(--accent-ink); border: 1.5px solid var(--line); }
   .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .tabs button:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 
@@ -114,21 +114,45 @@
   .ask h2 { color: var(--deep-text); }
   .ask ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
   .ask li::before { content: '▶ '; color: var(--accent); font-size: 10px; }
+
+  /* 시간 헤드라인 */
+  .clock .cells span.dot { width: 12px; }
+  .tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .tl li { position: relative; display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: center; padding: clamp(5px, 0.95dvh, 9px) 0 clamp(5px, 0.95dvh, 9px) 18px; font-size: 14.5px; }
+  .tl li::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .tl li:first-child::before { top: 50%; } .tl li:last-child::before { bottom: 50%; }
+  .tl li::after { content: ''; position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); }
+  .tl .t { font: 700 14px var(--mono); }
+  .tl .e { font: 700 12px var(--mono); color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .tl li.key { font-weight: 700; }
+  .tl li.key::after { background: var(--accent); }
+  .tl li.key .t { color: var(--accent-ink); }
+  .tl li.key .e { background: var(--accent); color: #fff; }
+  .tl li.ours { background: repeating-linear-gradient(135deg, var(--soft) 0 8px, #FFEBDD 8px 16px); border-radius: 10px; margin: 2px 0; }
+  .tl li.ours::after { border-color: var(--risk); border-style: dashed; }
+  .tl li.ours .t, .tl li.ours .e { color: var(--risk); }
+  .tl li.ours .e { background: var(--card); }
+  .eval { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .eval div { background: var(--deep); border-radius: 12px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .eval span { font-size: 11.5px; color: var(--deep-text); }
+  .eval b { font: 700 clamp(16px, 2.4dvh, 20px) var(--mono); color: #fff; }
+  .eval .q b { color: var(--deep-text); font: 700 15px var(--body); }
 </style>
 
 <nav class="tabs" role="tablist" aria-label="보고 화면">
-  <button role="tab" id="t0" aria-selected="true" data-go="0">요약</button>
-  <button role="tab" id="t1" aria-selected="false" data-go="1">지도·면적</button>
-  <button role="tab" id="t2" aria-selected="false" data-go="2">피해·원인</button>
+  <button role="tab" id="t0" aria-selected="true" data-go="0">시간</button>
+  <button role="tab" id="t1" aria-selected="false" data-go="1">현황</button>
+  <button role="tab" id="t2" aria-selected="false" data-go="2">지도</button>
+  <button role="tab" id="t3" aria-selected="false" data-go="3">원인</button>
 </nav>
 
 <main class="deck" id="deck">
 
-  <!-- 1. 요약 -->
+  <!-- 1. 시간 (헤드라인) -->
   <section class="slide" aria-labelledby="t0">
     <header class="top">
       <div>
-        <p class="eyebrow">산불 상황 요약 · 12.01 오전</p>
+        <p class="eyebrow">산불 상황보고 · 12.01 오전</p>
         <h1>강릉 금산리 산불</h1>
         <p class="spec">강풍 타고 확산 중<br>소방 2단계 · 산림 1단계</p>
       </div>
@@ -151,10 +175,44 @@
       </svg>
     </header>
 
+    <div class="big clock" aria-label="최초 발생 12월 1일 03시 09분">
+      <div class="lab"><b>최초 발생</b>12.01 (화) 새벽</div>
+      <div class="cells"><span>0</span><span>3</span><span class="dot">:</span><span>0</span><span>9</span></div>
+    </div>
+
+    <div class="box">
+      <h2>대응 경과 <small>발생 후 경과</small></h2>
+      <ol class="tl">
+        <li><span class="t">03:09</span><span>산불 발생</span><span class="e">0분</span></li>
+        <li class="key"><span class="t">03:43</span><span>소방 대응 1단계</span><span class="e">+34분</span></li>
+        <li class="ours"><span class="t">--:--</span><span>우리 서 출발 · 도착</span><span class="e">확인 필요</span></li>
+        <li><span class="t">04:01</span><span>금산1리 대피 문자</span><span class="e">+52분</span></li>
+        <li class="key"><span class="t">04:33</span><span>소방 대응 2단계</span><span class="e">+1h24m</span></li>
+        <li><span class="t">05:10</span><span>성산초·유천초 추가 대피</span><span class="e">+2h01m</span></li>
+        <li class="key"><span class="t">05:14</span><span>산림청 대응 1단계</span><span class="e">+2h05m</span></li>
+      </ol>
+    </div>
+
+    <div class="eval">
+      <div><span>발생→1단계</span><b>34분</b></div>
+      <div><span>1단계→2단계</span><b>50분</b></div>
+      <div class="q"><span>우리 서 도착</span><b>확인 필요</b></div>
+    </div>
+  </section>
+
+  <!-- 2. 현황 -->
+  <section class="slide" aria-labelledby="t1">
+    <header>
+      <p class="eyebrow">피해 · 투입 현황 · 12.01 오전</p>
+      <h1>22.64ha 확산 중</h1>
+      <p class="spec">영동대 · 강릉TG 방면 · 강풍경보 · 초속 7.1m</p>
+    </header>
+
     <div class="big" aria-label="피해면적 추정 22.64헥타르">
       <div class="lab"><b>피해면적 (추정)</b>지도 산정 22~24ha</div>
       <div class="cells"><span>2</span><span>2</span><span class="dot">.</span><span>6</span><span>4</span><small>ha</small></div>
     </div>
+
 
     <div class="tiles">
       <div class="tile"><span class="k">투입 인력</span><span class="v">229<small>명</small></span><span class="s">장비 77대 · 헬기 16대</span></div>
@@ -163,20 +221,18 @@
       <div class="tile"><span class="k">인명피해</span><span class="v">발표 없음</span><span class="s">야간 발생 · 확인 중</span></div>
     </div>
 
+
     <div class="box">
-      <h2>진행 경과 <small>12.1</small></h2>
-      <ol class="steps">
-        <li><span class="d"></span><b>03:09</b><span>발생</span></li>
-        <li><span class="d"></span><b>03:43</b><span>소방<br>1단계</span></li>
-        <li class="on"><span class="d"></span><b>04:33</b><span>소방<br>2단계</span></li>
-        <li class="on"><span class="d"></span><b>05:14</b><span>산림<br>1단계</span></li>
-        <li><span class="d"></span><b>일출 후</b><span>헬기<br>16대</span></li>
-      </ol>
+      <h2>대피 · 통제</h2>
+      <ul class="rows">
+        <li><span class="chip risk">대피</span><div><b>금산1리 경로당 · 성산초 · 유천초</b><span class="n">초기 325명 → 478명</span></div></li>
+        <li><span class="chip warn">통제</span><div><b>동해고속도로 강릉TG 진출로</b><span class="n">영동대·TG 방면 확산에 따른 통제</span></div></li>
+      </ul>
     </div>
   </section>
 
   <!-- 2. 지도·면적 -->
-  <section class="slide" aria-labelledby="t1">
+  <section class="slide" aria-labelledby="t2">
     <header>
       <p class="eyebrow">피해구역 위치도 · 면적 산정</p>
       <h1>3개 구역 22~24ha</h1>
@@ -200,8 +256,8 @@
     <p class="note">※ 지도 축척(강릉IC~시청 약 3km) 기준 픽셀 면적 산정, 오차 ±15% 내외. 보도 추정치 22.64ha와 부합.</p>
   </section>
 
-  <!-- 3. 피해·원인 -->
-  <section class="slide" aria-labelledby="t2">
+  <!-- 4. 피해·원인 -->
+  <section class="slide" aria-labelledby="t3">
     <header>
       <p class="eyebrow">피해 · 원인 · 시사점</p>
       <h1>야간 + 강풍, 지상 진화 한계</h1>
@@ -220,10 +276,10 @@
     <div class="ask">
       <h2>확인 필요</h2>
       <ul>
+        <li>우리 서 출동 지령 · 출발 · 도착 시각</li>
         <li>진화율 · 완진 예상 시각</li>
         <li>인명피해 · 주택 피해 집계</li>
-        <li>발화 원인 조사 결과</li>
-      </ul>
+              </ul>
     </div>
 
     <p class="note">※ 시사점은 보도 내용을 바탕으로 정리한 것으로 산림청·소방청 공식 결론이 아님. 출처: 12.01 오전 보도.</p>
