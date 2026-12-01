@@ -11,7 +11,7 @@
 
 ## 차계부 (팰리세이드 · 코나)
 - 원본 기록: `car-maintenance.md` (전체 이력)
-- 한 장 요약: `car-ledger.html` (A4 1장)
+- 한 장 요약: `car-ledger.html` (핑크 카드형) → Artifact https://claude.ai/artifact/Hb293oashCR6t6sokYbvTP 에 갱신
 - 정비 내역·영수증·앱 화면이 들어오면 **두 파일을 같이 갱신**하고 커밋·푸시한 뒤 `car-ledger.html`을 사용자에게 보낸다.
 - 차량번호·업체 주소 같은 개인정보는 적지 않는다.
 - 차량 정보: 팰리세이드 2019 디젤 2.2(점화플러그 없음, 요소수·DPF 차량), 코나 2018 가솔린 1.6 T-GDI 2WD 7단 DCT.
