@@ -1,0 +1,197 @@
+<title>히라가나 가타카나</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@500;700&family=Klee+One:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  /* 레이아웃: 아이폰 한 화면 = 한 묶음(25자 안팎). 위쪽 탭 + 좌우 밀기. 스크롤·확대 없이 한눈에. 핑크 단일 테마. */
+  :root {
+    --bg: #FFEFF5;
+    --card: #FFFFFF;
+    --soft: #FFE0EC;
+    --line: #F6C4D8;
+    --ink: #5B1A3C;
+    --muted: #A2577D;
+    --accent: #FF4F9A;
+    --accent-ink: #D6246F;
+    --deep: #4A1230;
+    --deep-text: #FFC2DA;
+    --display: 'Black Han Sans', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    --body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --kana: 'Klee One', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --gap: clamp(6px, 1.1dvh, 14px);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; display: flex; flex-direction: column; }
+
+  .tabs { flex: none; display: flex; gap: 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px 4px; }
+  .tabs button { flex: 1; min-width: 0; font: 700 14px var(--body); padding: 8px 0; border-radius: 999px; cursor: pointer; background: var(--card); color: var(--accent-ink); border: 1.5px solid var(--line); white-space: nowrap; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tabs button:focus-visible, .bar button:focus-visible, .cell:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+
+  .deck { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 6px 8px; }
+
+  .top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .top > div { min-width: 0; }
+  h1 { font: 400 clamp(28px, 4.6dvh, 40px)/1.05 var(--display); margin: 0; }
+  .spec { margin: 4px 0 0; font-size: clamp(13px, 1.8dvh, 15px); color: var(--muted); }
+  .spec b { font: 600 1.1em var(--kana); color: var(--accent-ink); }
+  .pic { flex: none; width: clamp(78px, 22vw, 104px); height: auto; }
+  .pic .bob { animation: bob 2.4s ease-in-out infinite; }
+  .pic .tw { animation: tw 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .pic .tw.b { animation-delay: .6s; } .pic .tw.c { animation-delay: 1.2s; }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  @keyframes tw { 50% { transform: scale(.5); opacity: .5; } }
+
+  /* 50음도 칸 */
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+  .cell { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 2px; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .row-alt .cell { background: #FFF7FA; }
+  .cell .k { font: 600 clamp(30px, 5.6dvh, 46px)/1.05 var(--kana); color: var(--deep); }
+  .cell .r { font: 700 clamp(14px, 2.2dvh, 18px)/1.2 var(--body); color: var(--accent-ink); padding: 0 6px; border-radius: 6px; }
+  .cell .ro { font: 500 clamp(10px, 1.5dvh, 12px)/1 var(--mono); color: var(--muted); padding: 1px 4px; border-radius: 4px; }
+  .cell.n { background: var(--soft); border-color: var(--accent); }
+  .empty { border: 1.5px dashed var(--line); border-radius: 14px; }
+  .row { display: contents; }
+
+  /* 헷갈리는 짝 */
+  .pairs { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 8px; }
+  .pair { min-width: 0; min-height: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+  .pair .tag { align-self: flex-start; font: 700 11px var(--body); color: #fff; background: var(--accent); padding: 1px 8px; border-radius: 999px; }
+  .pair .tag.kata { background: var(--deep); color: var(--deep-text); }
+  .pair .gl { display: flex; justify-content: space-around; }
+  .pair .gl .cell { border: none; background: none; padding: 0; }
+  .pair .gl .k { font-size: clamp(30px, 5.2dvh, 42px); }
+  .pair p { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--ink); }
+  .pair p em { font-style: normal; font-weight: 700; color: var(--accent-ink); }
+
+  /* 아래 가리기 막대 */
+  .bar { flex: none; display: flex; align-items: center; gap: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 4px 12px; }
+  .bar button { flex: none; font: 700 15px var(--body); padding: 9px 16px; border-radius: 999px; cursor: pointer; background: var(--deep); color: #fff; border: none; }
+  .bar span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  body.quiz .bar button { background: var(--accent); }
+
+  body.quiz .cell:not(.show) .r, body.quiz .cell:not(.show) .ro { color: transparent; background: var(--soft); }
+  .cell.show .r { background: var(--soft); }
+
+  @media (prefers-reduced-motion: reduce) { .pic .bob, .pic .tw { animation: none; } }
+</style>
+
+<nav class="tabs" role="tablist" aria-label="공부 화면">
+  <button role="tab" aria-selected="true" data-go="0">ひら①</button>
+  <button role="tab" aria-selected="false" data-go="1">ひら②</button>
+  <button role="tab" aria-selected="false" data-go="2">カタ①</button>
+  <button role="tab" aria-selected="false" data-go="3">カタ②</button>
+  <button role="tab" aria-selected="false" data-go="4">헷갈림</button>
+</nav>
+
+<main class="deck" id="deck"></main>
+
+<div class="bar">
+  <button id="quiz" type="button" aria-pressed="false">읽는 법 가리기</button>
+  <span id="hint">가리면 글자만 남아요.<br>칸을 누르면 하나씩 보여요.</span>
+</div>
+
+<template id="pic">
+  <svg class="pic" viewBox="0 0 110 96" aria-hidden="true">
+    <ellipse cx="55" cy="90" rx="36" ry="4" fill="#F6C4D8"/>
+    <path class="tw" d="M10 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FF4F9A"/>
+    <path class="tw b" d="M98 10 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#FFB3D1"/>
+    <path class="tw c" d="M100 40 q-4 -6 0 -8 q4 2 0 8 q-4 -2 -8 0 q4 -6 8 0z" fill="#FF8FBF"/>
+    <g class="bob">
+      <path d="M55 12 Q66 12 80 38 Q94 64 88 76 Q84 84 55 84 Q26 84 22 76 Q16 64 30 38 Q44 12 55 12 Z" fill="#FFFFFF" stroke="#F6C4D8" stroke-width="2"/>
+      <rect x="34" y="58" width="42" height="26" rx="4" fill="#4A1230"/>
+      <circle cx="44" cy="46" r="2.6" fill="#4A1230"/><circle cx="66" cy="46" r="2.6" fill="#4A1230"/>
+      <path d="M50 51 q5 5 10 0" stroke="#4A1230" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="53" r="4" fill="#FF8FBF" opacity=".6"/><circle cx="72" cy="53" r="4" fill="#FF8FBF" opacity=".6"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+  // [글자, 한글 읽기, 로마자] · null은 빈칸
+  const HIRA = [
+    [['あ','아','a'],['い','이','i'],['う','우','u'],['え','에','e'],['お','오','o']],
+    [['か','카','ka'],['き','키','ki'],['く','쿠','ku'],['け','케','ke'],['こ','코','ko']],
+    [['さ','사','sa'],['し','시','shi'],['す','스','su'],['せ','세','se'],['そ','소','so']],
+    [['た','타','ta'],['ち','치','chi'],['つ','츠','tsu'],['て','테','te'],['と','토','to']],
+    [['な','나','na'],['に','니','ni'],['ぬ','누','nu'],['ね','네','ne'],['の','노','no']],
+    [['は','하','ha'],['ひ','히','hi'],['ふ','후','fu'],['へ','헤','he'],['ほ','호','ho']],
+    [['ま','마','ma'],['み','미','mi'],['む','무','mu'],['め','메','me'],['も','모','mo']],
+    [['や','야','ya'],null,['ゆ','유','yu'],null,['よ','요','yo']],
+    [['ら','라','ra'],['り','리','ri'],['る','루','ru'],['れ','레','re'],['ろ','로','ro']],
+    [['わ','와','wa'],null,['ん','응','n'],null,['を','오','wo']],
+  ];
+  const KATA = [
+    'アイウエオ','カキクケコ','サシスセソ','タチツテト','ナニヌネノ',
+    'ハヒフヘホ','マミムメモ','ヤ ユ ヨ','ラリルレロ','ワ ン ヲ'
+  ].map((s, i) => [...s].map((ch, j) => ch === ' ' ? null : [ch, HIRA[i][j][1], HIRA[i][j][2]]));
+
+  const PAIRS = [
+    { tag: '가타', set: [['シ','시','shi'],['ツ','츠','tsu']], tip: '점이 <em>왼쪽</em>이면 シ, <em>위</em>면 ツ. 긴 획도 シ는 아래→위.' },
+    { tag: '가타', set: [['ソ','소','so'],['ン','응','n']], tip: '긴 획을 <em>내려 그으면</em> ソ, <em>올려 그으면</em> ン.' },
+    { tag: '히라', set: [['ぬ','누','nu'],['め','메','me']], tip: '끝에 <em>작은 고리</em>가 있으면 ぬ.' },
+    { tag: '히라', set: [['ね','네','ne'],['れ','레','re'],['わ','와','wa']], tip: '끝이 <em>고리</em> ね · <em>튕김</em> れ · <em>둥글게</em> わ.' },
+    { tag: '히라', set: [['さ','사','sa'],['ち','치','chi']], tip: 'ち는 숫자 <em>5</em>처럼 아래가 오른쪽으로 불룩.' },
+    { tag: '가타', set: [['ウ','우','u'],['ワ','와','wa']], tip: '머리에 <em>점</em>이 있으면 ウ, 없으면 ワ.' },
+  ];
+
+  const cell = c => c
+    ? `<button class="cell${c[0] === 'ん' || c[0] === 'ン' ? ' n' : ''}" type="button" aria-label="${c[0]} ${c[1]}"><span class="k">${c[0]}</span><span class="r">${c[1]}</span><span class="ro">${c[2]}</span></button>`
+    : '<span class="empty" aria-hidden="true"></span>';
+  const head = (title, spec) => `<header class="top"><div><h1>${title}</h1><p class="spec">${spec}</p></div>${document.getElementById('pic').innerHTML}</header>`;
+  const lead = rows => rows.map(r => r.find(Boolean)[0]).join(' ');
+  const count = rows => rows.flat().filter(Boolean).length;
+  const gridSlide = (title, rows) => `<section class="slide">${head(title, `<b>${lead(rows)}</b> 행 · ${count(rows)}자`)}<div class="grid">${rows.map((r, i) => `<div class="row${i % 2 ? ' row-alt' : ''}">${r.map(cell).join('')}</div>`).join('')}</div></section>`;
+  const pairSlide = `<section class="slide">${head('헷갈리는 짝', '모양 비슷한 글자 · 구별 요령')}<div class="pairs">${PAIRS.map(p => `<div class="pair"><span class="tag${p.tag === '가타' ? ' kata' : ''}">${p.tag}</span><div class="gl">${p.set.map(cell).join('')}</div><p>${p.tip}</p></div>`).join('')}</div></section>`;
+
+  const deck = document.getElementById('deck');
+  deck.innerHTML = [
+    gridSlide('히라가나 ①', HIRA.slice(0, 5)),
+    gridSlide('히라가나 ②', HIRA.slice(5)),
+    gridSlide('가타카나 ①', KATA.slice(0, 5)),
+    gridSlide('가타카나 ②', KATA.slice(5)),
+    pairSlide,
+  ].join('');
+
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  let cur = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = i => { i = Math.max(0, Math.min(tabs.length - 1, i)); deck.scrollTo({ left: i * deck.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); };
+  tabs.forEach(t => t.addEventListener('click', () => go(+t.dataset.go)));
+  deck.addEventListener('scroll', () => {
+    const i = Math.round(deck.scrollLeft / deck.clientWidth);
+    if (i === cur) return;
+    cur = i;
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+    try { localStorage.setItem('kana-tab', i); } catch (e) {}
+  }, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  const quizBtn = document.getElementById('quiz');
+  const setQuiz = on => {
+    document.body.classList.toggle('quiz', on);
+    quizBtn.textContent = on ? '읽는 법 보이기' : '읽는 법 가리기';
+    quizBtn.setAttribute('aria-pressed', String(on));
+    document.querySelectorAll('.cell.show').forEach(c => c.classList.remove('show'));
+    try { localStorage.setItem('kana-quiz', on ? '1' : ''); } catch (e) {}
+  };
+  quizBtn.addEventListener('click', () => setQuiz(!document.body.classList.contains('quiz')));
+  deck.addEventListener('click', e => {
+    const c = e.target.closest('.cell');
+    if (c && document.body.classList.contains('quiz')) c.classList.toggle('show');
+  });
+
+  try {
+    if (localStorage.getItem('kana-quiz')) setQuiz(true);
+    const t = +localStorage.getItem('kana-tab');
+    if (t > 0) requestAnimationFrame(() => { deck.scrollLeft = t * deck.clientWidth; });
+  } catch (e) {}
+</script>
