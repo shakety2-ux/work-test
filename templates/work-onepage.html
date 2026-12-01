@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{보고서 제목}}</title>
+<style>
+  :root {
+    --primary: #0B2A4A;
+    --accent: #D9381E;
+    --ink: #1A1F2B;
+    --muted: #5E6878;
+    --line: #D8DEE8;
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --ok: #1E8E5A;
+    --warn: #E39B0B;
+    --risk: #D9381E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #D5DAE2; }
+  body {
+    font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page { size: A4; margin: 0; }
+  .page {
+    width: 210mm; height: 297mm; margin: 8mm auto;
+    background: var(--bg); overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  @media print {
+    html, body { background: none; }
+    .page { margin: 0; }
+  }
+
+  /* 헤더 */
+  .head { background: var(--primary); color: #fff; padding: 9mm 12mm 7mm; }
+  .head .tag { font-size: 9pt; letter-spacing: .08em; opacity: .75; }
+  .head h1 { font-size: 22pt; font-weight: 800; margin-top: 2mm; line-height: 1.25; }
+  .head .meta { display: flex; gap: 6mm; margin-top: 3mm; font-size: 9pt; opacity: .85; }
+
+  .body { padding: 6mm 12mm 0; display: flex; flex-direction: column; gap: 4.5mm; flex: 1; }
+
+  /* 핵심 요약 */
+  .summary { background: var(--card); border-left: 2.2mm solid var(--accent); border-radius: 2mm; padding: 4mm 5mm; }
+  .summary h2 { font-size: 10pt; color: var(--accent); letter-spacing: .06em; margin-bottom: 2mm; }
+  .summary ol { list-style: none; display: flex; flex-direction: column; gap: 1.6mm; }
+  .summary li { font-size: 12pt; font-weight: 700; line-height: 1.4; display: flex; gap: 2.5mm; }
+  .summary li b { color: var(--accent); flex: none; }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .kpi { background: var(--card); border-radius: 2mm; padding: 3.5mm 3.5mm 3mm; border-top: 1.4mm solid var(--ok); }
+  .kpi.warn { border-top-color: var(--warn); }
+  .kpi.risk { border-top-color: var(--risk); }
+  .kpi .label { font-size: 8.5pt; color: var(--muted); font-weight: 600; }
+  .kpi .num { font-size: 28pt; font-weight: 800; line-height: 1.1; margin-top: 1mm; color: var(--primary); }
+  .kpi .num small { font-size: 11pt; font-weight: 600; margin-left: 1mm; color: var(--muted); }
+  .kpi .delta { font-size: 8.5pt; font-weight: 700; margin-top: 1mm; }
+  .up { color: var(--ok); } .down { color: var(--risk); } .flat { color: var(--muted); }
+
+  /* 섹션 공통 */
+  .sec { background: var(--card); border-radius: 2mm; padding: 4mm 5mm; }
+  .sec h3 { font-size: 10.5pt; color: var(--primary); margin-bottom: 2.5mm; display: flex; align-items: center; gap: 2mm; }
+  .sec h3::before { content: ''; width: 1.6mm; height: 4mm; background: var(--accent); border-radius: 1mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+
+  /* 표 */
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th { background: var(--primary); color: #fff; font-weight: 600; padding: 1.8mm 2mm; text-align: left; }
+  td { padding: 1.8mm 2mm; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 막대 */
+  .bars { display: flex; flex-direction: column; gap: 2.2mm; }
+  .bar-row { display: grid; grid-template-columns: 22mm 1fr 14mm; align-items: center; gap: 2mm; font-size: 9pt; }
+  .bar-track { background: var(--line); height: 4mm; border-radius: 2mm; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 2mm; }
+  .bar-fill.hl { background: var(--accent); }
+  .bar-val { text-align: right; font-weight: 700; }
+
+  /* 상태 칩 */
+  .chip { display: inline-block; padding: .6mm 2.4mm; border-radius: 3mm; font-size: 8pt; font-weight: 700; color: #fff; }
+  .chip.ok { background: var(--ok); } .chip.warn { background: var(--warn); } .chip.risk { background: var(--risk); }
+
+  /* 결정 요청 */
+  .ask { background: var(--accent); color: #fff; border-radius: 2mm; padding: 4mm 5mm; margin-top: auto; }
+  .ask h3 { font-size: 10pt; letter-spacing: .06em; opacity: .9; margin-bottom: 1.5mm; }
+  .ask ul { list-style: none; display: flex; flex-direction: column; gap: 1mm; }
+  .ask li { font-size: 11pt; font-weight: 700; }
+  .ask li::before { content: '▶ '; font-size: 8pt; }
+
+  .foot { padding: 3mm 12mm 6mm; font-size: 8pt; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* 작은 그림·지도 컷 (오른쪽 칸) */
+  .fig { margin: 0; display: flex; flex-direction: column; gap: 2mm; }
+  .fig .img { width: 100%; height: 44mm; border-radius: 1.5mm; overflow: hidden; background: var(--line); }
+  .fig .img img, .fig .img svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fig figcaption { font-size: 7.5pt; color: var(--muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div class="tag">{{구분: 주간/월간/분기 보고}} · {{보고 기간}}</div>
+    <h1>{{보고서 제목: 결론이 드러나는 한 줄}}</h1>
+    <div class="meta"><span>{{부서}}</span><span>{{보고자}}</span><span>보고일 {{YYYY.MM.DD}}</span></div>
+  </header>
+
+  <main class="body">
+
+    <section class="summary">
+      <h2>핵심 요약</h2>
+      <ol>
+        <li><b>①</b><span>{{결론 1 — 가장 중요한 메시지}}</span></li>
+        <li><b>②</b><span>{{근거 — 핵심 수치로 뒷받침}}</span></li>
+        <li><b>③</b><span>{{조치·전망 — 향후 방향}}</span></li>
+      </ol>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">{{지표명 1}}</div>
+        <div class="num">{{00}}<small>{{단위}}</small></div>
+        <div class="delta up">▲ {{전기 대비 +0.0%}}</div>
+      </div>
+      <div class="kpi warn">
+        <div class="label">{{지표명 2}}</div>
+        <div class="num">{{00}}<small>{{단위}}</small></div>
+        <div class="delta flat">– {{전기 대비 0.0%}}</div>
+      </div>
+      <div class="kpi risk">
+        <div class="label">{{지표명 3}}</div>
+        <div class="num">{{00}}<small>{{단위}}</small></div>
+        <div class="delta down">▼ {{전기 대비 -0.0%}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">{{지표명 4}}</div>
+        <div class="num">{{00}}<small>{{단위}}</small></div>
+        <div class="delta up">▲ {{전기 대비 +0.0%}}</div>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="sec">
+        <h3>{{진행 경과 / 현황 표}}</h3>
+        <table>
+          <tr><th>{{시각·구분}}</th><th>{{조치·내용}}</th><th class="n">{{경과·수치}}</th></tr>
+          <tr><td>{{00:00}}</td><td>{{내용}}</td><td class="n">{{0}}</td></tr>
+          <tr><td>{{00:00}}</td><td>{{내용}}</td><td class="n">{{0}}</td></tr>
+          <tr><td>{{00:00}}</td><td>{{내용}}</td><td class="n">{{0}}</td></tr>
+        </table>
+      </div>
+      <div class="sec">
+        <h3>{{위치도 · 사진 · 도식}}</h3>
+        <figure class="fig">
+          <div class="img"><img src="{{data:image/... 로 넣은 지도·사진, 없으면 인라인 SVG 도식}}" alt="{{그림 설명}}"></div>
+          <table>
+            <tr><td>{{① 구역·항목}}</td><td class="n">{{수치}}</td><td>{{② 구역·항목}}</td><td class="n">{{수치}}</td></tr>
+          </table>
+          <figcaption>※ {{그림 출처·산정 기준·오차}}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h3>주요 이슈 및 조치</h3>
+      <table>
+        <tr><th style="width:26%">이슈</th><th style="width:24%">원인</th><th>조치 계획</th><th style="width:16%">담당·기한</th><th style="width:9%">상태</th></tr>
+        <tr><td>{{이슈 1}}</td><td>{{원인}}</td><td>{{조치}}</td><td>{{부서·MM.DD}}</td><td><span class="chip risk">위험</span></td></tr>
+        <tr><td>{{이슈 2}}</td><td>{{원인}}</td><td>{{조치}}</td><td>{{부서·MM.DD}}</td><td><span class="chip warn">주의</span></td></tr>
+        <tr><td>{{이슈 3}}</td><td>{{원인}}</td><td>{{조치}}</td><td>{{부서·MM.DD}}</td><td><span class="chip ok">양호</span></td></tr>
+      </table>
+    </section>
+
+    <section class="ask">
+      <h3>결정 요청 사항</h3>
+      <ul>
+        <li>{{결정·승인이 필요한 사항 1}}</li>
+        <li>{{결정·승인이 필요한 사항 2}}</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>출처: {{자료 출처 · 기준일}}</span>
+    <span>{{작성 부서}} · {{문서번호}}</span>
+  </footer>
+
+</div>
+</body>
+</html>
