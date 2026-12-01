@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-  /* 레이아웃: 폰 한 화면 폭의 세로 카드 스택. 차량별 섹션 = 헤더 → 주행계 → 숫자 카드 → 이력표 → 타임라인 → 할 일 */
+  /* 레이아웃: 아이폰 한 화면 = 차 한 대. 좌우로 밀어서 코나 ↔ 팰리. 스크롤·확대 없이 한눈에. */
   :root {
     --bg: #FFEFF5;
     --card: #FFFFFF;
@@ -13,231 +13,174 @@
     --muted: #A2577D;
     --accent: #FF4F9A;
     --accent-ink: #D6246F;
-    --odo-bg: #4A1230;
-    --odo-cell: #631A41;
-    --odo-digit: #FFC2DA;
-    --ok: #23966B;
-    --warn: #E58A1F;
+    --deep: #4A1230;
+    --deep-cell: #631A41;
+    --deep-text: #FFC2DA;
     --risk: #E0245E;
+    --warn: #E58A1F;
     --display: 'Black Han Sans', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
     --body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --gap: clamp(6px, 1.4dvh, 16px);
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--body); font-size: 15px; line-height: 1.5;
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; display: flex; flex-direction: column; }
+
+  .tabs {
+    flex: none; display: flex; gap: 8px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-block: 20px 40px;
+    padding-block: 10px 4px;
   }
-  .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-
-  .switch { display: flex; gap: 8px; }
-  .switch a {
-    flex: 1; text-align: center; text-decoration: none; padding: 10px 0; border-radius: 999px;
-    background: var(--card); color: var(--accent-ink); font-weight: 700; border: 1.5px solid var(--line);
+  .tabs button {
+    flex: 1; font: 700 16px var(--body); padding: 8px 0; border-radius: 999px; cursor: pointer;
+    background: var(--card); color: var(--accent-ink); border: 1.5px solid var(--line);
   }
-  .switch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tabs button:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 
-  .car { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 24px 20px; display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 16px; }
-  .eyebrow { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .14em; color: var(--accent); margin: 0; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1.1; margin: 6px 0 8px; text-wrap: balance; }
-  .spec { color: var(--muted); margin: 0; font-size: 14px; }
+  .deck { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  .slide {
+    flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 8px 14px;
+  }
 
-  .odo-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .odo-label { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--muted); }
-  .odo { display: flex; align-items: flex-end; gap: 5px; background: var(--odo-bg); padding: 8px; border-radius: 12px; }
-  .odo span { font-family: var(--mono); font-weight: 700; font-size: 28px; color: var(--odo-digit); background: var(--odo-cell); width: 36px; text-align: center; padding: 6px 0; border-radius: 6px; }
-  .odo small { font-family: var(--mono); color: var(--odo-digit); opacity: .8; padding: 0 4px 6px; font-size: 13px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .eyebrow { font: 700 11px var(--mono); letter-spacing: .14em; color: var(--accent); margin: 0; }
+  h1 { font: 400 clamp(32px, 5.2dvh, 46px)/1.05 var(--display); margin: 4px 0 0; }
+  .spec { margin: 4px 0 0; font-size: clamp(13px, 1.8dvh, 15px); color: var(--muted); }
+
+  .odo { display: flex; align-items: flex-end; gap: 5px; background: var(--deep); padding: 7px; border-radius: 14px; }
+  .odo span { flex: 1; text-align: center; font: 700 clamp(26px, 4.4dvh, 40px)/1 var(--mono); color: var(--deep-text); background: var(--deep-cell); padding: clamp(4px, 0.9dvh, 10px) 0; border-radius: 8px; }
+  .odo small { font: 500 14px var(--mono); color: var(--deep-text); padding: 0 6px 6px; }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tile { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tile { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: clamp(7px, 1.4dvh, 16px) 14px; display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .tile.hot { background: var(--soft); border-color: var(--soft); }
-  .tile.alert { background: var(--risk); border-color: var(--risk); color: #fff; }
+  .tile.alert { background: var(--risk); border-color: var(--risk); }
   .tile .k { font-size: 13px; color: var(--muted); }
-  .tile.alert .k, .tile.alert .s { color: #FFE3EC; }
-  .tile .v { font-family: var(--mono); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--ink); }
+  .tile .v { font: 700 clamp(21px, 3.3dvh, 28px)/1.2 var(--mono); }
   .tile.hot .v { color: var(--accent-ink); }
-  .tile.alert .v { color: #fff; font-family: var(--body); font-size: 18px; }
   .tile .s { font-size: 12.5px; color: var(--muted); }
+  .tile.alert .k, .tile.alert .s { color: #FFE3EC; }
+  .tile.alert .v { color: #fff; font: 700 clamp(18px, 2.7dvh, 23px)/1.25 var(--body); }
 
-  h2 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0; display: flex; align-items: baseline; gap: 8px; }
-  h2 small { font-family: var(--body); font-size: 13px; color: var(--muted); }
-  .block { display: flex; flex-direction: column; gap: 12px; }
+  .box { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: clamp(8px, 1.4dvh, 14px) 14px; display: flex; flex-direction: column; gap: 4px; }
+  h2 { font: 400 clamp(17px, 2.5dvh, 21px) var(--display); margin: 0; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 small { font: 700 13px var(--mono); color: var(--accent-ink); }
 
-  .tbl { border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .tbl-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { background: var(--odo-bg); color: var(--odo-digit); text-align: left; font-weight: 500; font-size: 13px; padding: 10px 12px; white-space: nowrap; }
-  td { padding: 12px; border-top: 1px solid var(--line); vertical-align: top; }
-  td.d, td.km { font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  td.km, th.km { text-align: right; }
-  tr.today td { background: var(--soft); }
-  td .note { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  tfoot td { background: var(--odo-bg); color: #fff; font-weight: 700; }
-  tfoot td.km { font-family: var(--mono); color: var(--odo-digit); }
+  .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .log li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: clamp(4px, 0.8dvh, 8px) 0; border-top: 1px solid var(--line); font-size: clamp(14px, 2dvh, 16px); }
+  .log li:first-child { border-top: none; }
+  .log .d { font: 700 13px var(--mono); color: var(--muted); }
+  .log .w { min-width: 0; }
+  .log .km { font: 500 13px var(--mono); color: var(--muted); }
+  .log li.today .d, .log li.today .w { color: var(--accent-ink); font-weight: 700; }
 
-  .tl { overflow-x: auto; padding-bottom: 6px; }
-  .tl ol { list-style: none; margin: 0; padding: 0; display: flex; min-width: max-content; }
-  .tl li { position: relative; width: 112px; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
-  .tl li::before { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 4px; background: var(--accent); }
-  .tl li:first-child::before { left: 50%; }
-  .tl li:last-child::before { right: 50%; }
-  .tl li.future::before { background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
-  .tl li.today ~ li::before { background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
-  .tl li.today::before { background: linear-gradient(90deg, var(--accent) 50%, var(--line) 50%); }
-  .dot { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 4px solid var(--accent); }
-  .future .dot { border-color: var(--line); border-style: dashed; }
-  .today .dot { background: var(--accent); box-shadow: 0 0 0 6px var(--soft); }
-  .tl .when { font-family: var(--mono); font-weight: 700; font-size: 13px; }
-  .today .when { color: var(--accent-ink); }
-  .tl .what { font-size: 12.5px; color: var(--muted); line-height: 1.35; padding: 0 4px; }
-
-  .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .todo li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--bg); }
-  .chip { flex: none; font-size: 11.5px; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 999px; margin-top: 2px; }
-  .chip.risk { background: var(--risk); } .chip.warn { background: var(--warn); } .chip.ok { background: var(--ok); }
-  .todo b { display: block; }
-  .todo span.n { font-size: 13px; color: var(--muted); }
-
-  footer { text-align: center; font-size: 12.5px; color: var(--muted); }
-
-  @media (max-width: 380px) {
-    h1 { font-size: 32px; }
-    .odo span { width: 30px; font-size: 24px; }
-    .tile .v { font-size: 19px; }
-  }
+  .next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .next div { background: var(--bg); border-radius: 12px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .next b { font: 700 clamp(14px, 2dvh, 16px) var(--mono); }
+  .next span { font-size: 12.5px; color: var(--muted); }
+  .next .first { background: var(--soft); }
+  .next .first b { color: var(--accent-ink); }
 </style>
 
-<div class="wrap">
-  <nav class="switch" aria-label="차량 선택">
-    <a href="#kona">코나</a>
-    <a href="#palisade">팰리세이드</a>
-  </nav>
+<nav class="tabs" role="tablist" aria-label="차량 선택">
+  <button role="tab" id="tab-kona" aria-selected="true" data-go="0">코나</button>
+  <button role="tab" id="tab-pal" aria-selected="false" data-go="1">펠리</button>
+</nav>
 
-  <!-- ───────── 코나 ───────── -->
-  <section class="car" id="kona">
+<main class="deck" id="deck">
+
+  <!-- 코나 -->
+  <section class="slide" aria-labelledby="tab-kona">
     <header>
-      <p class="eyebrow">MY CAR LEDGER · 2026.12.01 기준</p>
       <h1>코나 차계부</h1>
-      <p class="spec">2018 코나 1.6 가솔린 터보 · 7단 DCT · 2WD · 연 7,000km · 짧은 거리 위주</p>
+      <p class="spec">1.6 가솔린 터보 · 7단 DCT · 26.12.01 기준</p>
     </header>
 
-    <div class="odo-wrap">
-      <div class="odo-label">ODO</div>
-      <div class="odo" aria-label="주행거리 58,800km"><span>0</span><span>5</span><span>8</span><span>8</span><span>0</span><span>0</span><small>km</small></div>
-    </div>
+    <div class="odo" aria-label="주행거리 58,800km"><span>0</span><span>5</span><span>8</span><span>8</span><span>0</span><span>0</span><small>km</small></div>
 
     <div class="tiles">
       <div class="tile hot"><span class="k">오늘 정비비</span><span class="v">182,000원</span><span class="s">엔진오일 + DCT 오일</span></div>
       <div class="tile"><span class="k">다음 엔진오일</span><span class="v">2027.12</span><span class="s">또는 66,800km</span></div>
-      <div class="tile"><span class="k">차 교체 예정</span><span class="v">2028년 말</span><span class="s">약 73,000km</span></div>
+      <div class="tile"><span class="k">차 교체 예정</span><span class="v">2028 말</span><span class="s">약 73,000km</span></div>
       <div class="tile"><span class="k">남은 예상 정비비</span><span class="v">9~13만</span><span class="s">증상 없을 때 (추정)</span></div>
     </div>
 
-    <div class="block">
-      <h2>정비 이력 <small>최신순</small></h2>
-      <div class="tbl"><div class="tbl-scroll">
-        <table>
-          <thead><tr><th>날짜</th><th class="km">주행거리</th><th>항목</th></tr></thead>
-          <tbody>
-            <tr class="today"><td class="d">2026.12.01</td><td class="km">58,800</td><td>DCT 미션오일 교환<span class="note">첫 교환, 고장 예방 · 3.5L · DCTF 70W</span></td></tr>
-            <tr class="today"><td class="d">2026.12.01</td><td class="km">58,800</td><td>엔진오일 · 오일필터 · 에어필터<span class="note">지크 X9 FS 5W-30 · 스피드메이트 · 러브유카드 할인</span></td></tr>
-            <tr><td class="d">2025.10.17</td><td class="km">–</td><td>브레이크오일 교환<span class="note">앱 주행거리 44,800km는 입력 오류로 보임</span></td></tr>
-            <tr><td class="d">2025.10.16</td><td class="km">51,088</td><td>타이어 교체</td></tr>
-            <tr><td class="d">2025.10.14</td><td class="km">51,067</td><td>엔진오일 · 오일필터 교환</td></tr>
-            <tr><td class="d">2024.11.06</td><td class="km">45,000</td><td>배터리 교체</td></tr>
-          </tbody>
-          <tfoot><tr><td colspan="2">2026년 12월 지출</td><td class="km">182,000원</td></tr></tfoot>
-        </table>
-      </div></div>
-    </div>
-
-    <div class="block">
-      <h2>차 바꿀 때까지 <small>2024.11 → 2028.12</small></h2>
-      <div class="tl"><ol>
-        <li><span class="dot"></span><span class="when">2024.11</span><span class="what">배터리</span></li>
-        <li><span class="dot"></span><span class="when">2025.10</span><span class="what">엔진오일 · 타이어<br>브레이크오일</span></li>
-        <li class="today"><span class="dot"></span><span class="when">2026.12 오늘</span><span class="what">엔진오일 · DCT 오일</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2027.10</span><span class="what">브레이크오일</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2027.12</span><span class="what">엔진오일</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2028.12</span><span class="what">차 교체</span></li>
-      </ol></div>
-    </div>
-
-    <div class="block">
-      <h2>할 일</h2>
-      <ul class="todo">
-        <li><span class="chip warn">주의</span><div><b>브레이크 패드 점검</b><span class="n">교체 기록 없음 · 다음 정비 때 두께 확인</span></div></li>
-        <li><span class="chip warn">주의</span><div><b>점화플러그</b><span class="n">터보는 6~8만km 권장 · 차 교체 전이라 떨림·출력 저하 있을 때만</span></div></li>
-        <li><span class="chip ok">앱</span><div><b>정비 앱 수정</b><span class="n">엔진오일 0km → 58,800km · 에어필터·DCT 오일 추가</span></div></li>
+    <div class="box">
+      <h2>최근 정비 <small>최신순</small></h2>
+      <ul class="log">
+        <li class="today"><span class="d">26.12</span><span class="w">엔진오일 · DCT 오일 · 에어필터</span><span class="km">58,800</span></li>
+        <li><span class="d">25.10</span><span class="w">엔진오일 · 타이어 · 브레이크오일</span><span class="km">51,088</span></li>
+        <li><span class="d">24.11</span><span class="w">배터리</span><span class="km">45,000</span></li>
       </ul>
+    </div>
+
+    <div class="box">
+      <h2>다음 할 일</h2>
+      <div class="next">
+        <div class="first"><b>다음 정비</b><span>패드 점검</span></div>
+        <div><b>2027.10</b><span>브레이크오일</span></div>
+        <div><b>2027.12</b><span>엔진오일</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- ───────── 팰리세이드 ───────── -->
-  <section class="car" id="palisade">
+  <!-- 팰리세이드 -->
+  <section class="slide" aria-labelledby="tab-pal">
     <header>
-      <p class="eyebrow">MY CAR LEDGER · 2026.12.01 기준</p>
       <h1>펠리 차계부</h1>
-      <p class="spec">2019 팰리세이드 2.2 디젤 · 8단 AT · 요소수·DPF 차량 · 점화플러그 없음</p>
+      <p class="spec">2019 2.2 디젤 · 8단 AT · 26.12.01 기준</p>
     </header>
 
-    <div class="odo-wrap">
-      <div class="odo-label">ODO</div>
-      <div class="odo" aria-label="주행거리 63,000km"><span>0</span><span>6</span><span>3</span><span>0</span><span>0</span><span>0</span><small>km</small></div>
-    </div>
+    <div class="odo" aria-label="주행거리 63,000km"><span>0</span><span>6</span><span>3</span><span>0</span><span>0</span><span>0</span><small>km</small></div>
 
     <div class="tiles">
       <div class="tile alert"><span class="k">지금 할 일</span><span class="v">앞 브레이크 패드 점검</span><span class="s">3mm 이하면 교체</span></div>
       <div class="tile"><span class="k">다음 엔진오일</span><span class="v">2027.06</span><span class="s">또는 69,000km</span></div>
-      <div class="tile hot"><span class="k">최근 정비</span><span class="v">배터리</span><span class="s">2026.11.10 · 62,000km</span></div>
-      <div class="tile"><span class="k">2026 정비비</span><span class="v">확인 필요</span><span class="s">영수증 보내주면 기록</span></div>
+      <div class="tile hot"><span class="k">최근 정비</span><span class="v">배터리</span><span class="s">26.11 · 62,000km</span></div>
+      <div class="tile"><span class="k">2026 정비비</span><span class="v">확인 필요</span><span class="s">영수증 주면 기록</span></div>
     </div>
 
-    <div class="block">
-      <h2>정비 이력 <small>최신순</small></h2>
-      <div class="tbl"><div class="tbl-scroll">
-        <table>
-          <thead><tr><th>날짜</th><th class="km">주행거리</th><th>항목</th></tr></thead>
-          <tbody>
-            <tr><td class="d">2026.11.10</td><td class="km">62,000</td><td>배터리 교체</td></tr>
-            <tr><td class="d">2026.06.23</td><td class="km">59,000</td><td>엔진오일 · 오일필터 교환</td></tr>
-            <tr><td class="d">2025.10.14</td><td class="km">50,322</td><td>엔진오일 · 브레이크오일 교환<span class="note">에이티랩 오토 그룹</span></td></tr>
-            <tr><td class="d">2025.05.07</td><td class="km">47,000</td><td>타이어 교체</td></tr>
-            <tr><td class="d">2024.10.30</td><td class="km">40,000</td><td>연료필터 교체<span class="note">이후 교체했다면 날짜 수정</span></td></tr>
-          </tbody>
-          <tfoot><tr><td colspan="2">2026년 지출</td><td class="km">확인 필요</td></tr></tfoot>
-        </table>
-      </div></div>
-    </div>
-
-    <div class="block">
-      <h2>앞으로 일정 <small>2024.10 → 2028.05</small></h2>
-      <div class="tl"><ol>
-        <li><span class="dot"></span><span class="when">2025.05</span><span class="what">타이어</span></li>
-        <li><span class="dot"></span><span class="when">2025.10</span><span class="what">엔진오일<br>브레이크오일</span></li>
-        <li><span class="dot"></span><span class="when">2026.11</span><span class="what">배터리</span></li>
-        <li class="today"><span class="dot"></span><span class="when">2026.12 오늘</span><span class="what">브레이크 패드 점검</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2027.06</span><span class="what">엔진오일</span></li>
-        <li class="future"><span class="dot"></span><span class="when">~70,000km</span><span class="what">미션오일 검토</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2027.10</span><span class="what">브레이크오일</span></li>
-        <li class="future"><span class="dot"></span><span class="when">2028.05</span><span class="what">타이어</span></li>
-      </ol></div>
-    </div>
-
-    <div class="block">
-      <h2>할 일</h2>
-      <ul class="todo">
-        <li><span class="chip risk">위험</span><div><b>앞 브레이크 패드 점검</b><span class="n">63,000km · 교체 기록 없음 · 뒤 패드·디스크도 같이</span></div></li>
-        <li><span class="chip warn">주의</span><div><b>연료필터 기록 확인</b><span class="n">앱엔 40,000km · 디젤은 3~4만km마다</span></div></li>
-        <li><span class="chip warn">주의</span><div><b>미션오일 · (4WD면) 트랜스퍼 오일</b><span class="n">6~8만km 구간 · 7만km 전후 계획</span></div></li>
-        <li><span class="chip ok">습관</span><div><b>DPF 관리</b><span class="n">2~3주에 한 번 고속도로 20~30분</span></div></li>
+    <div class="box">
+      <h2>최근 정비 <small>최신순</small></h2>
+      <ul class="log">
+        <li><span class="d">26.11</span><span class="w">배터리</span><span class="km">62,000</span></li>
+        <li><span class="d">26.06</span><span class="w">엔진오일 · 오일필터</span><span class="km">59,000</span></li>
+        <li><span class="d">25.10</span><span class="w">엔진오일 · 브레이크오일</span><span class="km">50,322</span></li>
       </ul>
+    </div>
+
+    <div class="box">
+      <h2>다음 할 일</h2>
+      <div class="next">
+        <div class="first"><b>지금</b><span>패드 점검</span></div>
+        <div><b>2027.06</b><span>엔진오일</span></div>
+        <div><b>~7만km</b><span>미션오일 검토</span></div>
+      </div>
     </div>
   </section>
 
-  <footer>출처: 정비 앱 기록 · 정비명세서 · 에어컨 필터는 직접 교체 중</footer>
-</div>
+</main>
+
+<script>
+  const deck = document.getElementById('deck');
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  const go = i => deck.scrollTo({ left: i * deck.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  tabs.forEach(t => t.addEventListener('click', () => go(+t.dataset.go)));
+  deck.addEventListener('scroll', () => {
+    const i = Math.round(deck.scrollLeft / deck.clientWidth);
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+  }, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(0);
+  });
+</script>
