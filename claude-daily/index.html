@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Claude 데일리 숨은 기능</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 쇼츠처럼 짧고 세게, 하지만 정확하게. 매일 쌓이는 일일 보고서.
+   IDEA: 핑크 차계부 = 기능 정비 기록부. 주행거리 대신 '발견한 기능 수' 계기판.
+   PICTURE: 첫 장은 발견 수 계기판 + 내 사용 분석 타일, 이후 한 장 = 기능 하나.
+   COLOUR/TYPE: 사용자 핑크 서식 그대로 (FFEFF5 바탕, FF4F9A 강조, 4A1230 딥) · Black Han Sans + Noto Sans KR.
+   LAYOUT: 세로 스냅 피드, 위쪽 칩으로 날짜·분류 거르기, 휴대폰 한 화면 한 장. */
+:root{--bg:#FFEFF5;--card:#FFFFFF;--soft:#FFE0EC;--line:#F6C4D8;--ink:#5B1A3C;--muted:#A2577D;--accent:#FF4F9A;--accent-ink:#D6246F;
+--deep:#4A1230;--deep-cell:#631A41;--deep-text:#FFC2DA;--risk:#E0245E;--warn:#E58A1F;--ok:#23966B;--gray:#9C7A8C;
+--display:'Black Han Sans','Noto Sans KR','Apple SD Gothic Neo',sans-serif;--body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+.app{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column}
+.bar{flex:none;padding:10px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font:700 13px var(--body);padding:7px 12px;min-height:34px;border-radius:999px;cursor:pointer;background:var(--card);color:var(--accent-ink);border:1.5px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.prog{display:flex;align-items:center;gap:8px;font:700 12px var(--mono);color:var(--muted)}
+.prog .track{flex:1;height:5px;background:var(--soft);border-radius:3px;overflow:hidden}
+.prog .track i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(8px,1.5dvh,14px);padding:10px max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 12px var(--body);color:var(--accent)}
+h1{font:400 clamp(32px,5.4dvh,46px)/1.06 var(--display);margin:0;text-wrap:balance}
+h2{font:400 clamp(27px,4.4dvh,38px)/1.1 var(--display);margin:0;text-wrap:balance}
+h3{font:400 18px var(--display);margin:0}
+.hook{font-size:clamp(15px,2.2dvh,18px);font-weight:700;color:var(--accent-ink);margin:0;line-height:1.45}
+.spec{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.stat{font:700 12px var(--body);padding:3px 10px;border-radius:999px;color:#fff}
+.stat.none{background:var(--risk)}.stat.some{background:var(--warn)}.stat.used{background:var(--ok)}.stat.radar{background:var(--gray)}
+.stat.since{background:var(--card);color:var(--accent-ink);border:1.5px solid var(--line)}
+.odo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--deep);padding:8px 8px 8px 14px;border-radius:14px}
+.odo .lab{color:var(--deep-text);font-size:12.5px;line-height:1.35}.odo .lab b{display:block;color:#fff;font-size:14px}
+.cells{display:flex;align-items:flex-end;gap:4px}
+.cells span{font:700 clamp(28px,4.6dvh,40px)/1 var(--mono);color:var(--deep-text);background:var(--deep-cell);width:clamp(32px,9vw,42px);text-align:center;padding:clamp(5px,1dvh,10px) 0;border-radius:8px}
+.cells small{font:500 13px var(--mono);color:var(--deep-text);padding:0 2px 5px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:9px 13px;display:flex;flex-direction:column}
+.tile.hot{background:var(--soft);border-color:var(--soft)}.tile.alert{background:var(--risk);border-color:var(--risk)}
+.tile .k{font-size:13px;color:var(--muted)}.tile .v{font:700 clamp(21px,3.2dvh,27px)/1.2 var(--mono);white-space:nowrap}
+.tile .v small{font:500 13px var(--body);margin-left:2px;color:var(--muted)}.tile.hot .v{color:var(--accent-ink)}
+.tile .s{font-size:12px;color:var(--muted);line-height:1.35}
+.tile.alert .k,.tile.alert .s{color:#FFE3EC}.tile.alert .v,.tile.alert .v small{color:#fff}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.box dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;font-size:14.5px;line-height:1.5}
+.box dt{font:700 12px var(--body);color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px;align-self:start;margin-top:2px;white-space:nowrap}
+.box dd{margin:0}
+.say{background:var(--deep);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.say .lab{font:700 12px var(--body);color:var(--deep-text)}
+.say q{color:#fff;font-weight:700;font-size:15px;line-height:1.5;quotes:'“' '”';overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:700 13px var(--body);padding:8px 13px;min-height:40px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--accent-ink)}
+.btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:none}
+.rank .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px var(--mono);display:grid;place-items:center}
+.rank button{all:unset;cursor:pointer;display:block}.rank b{display:block;font-size:15px}.rank span{font-size:12.5px;color:var(--muted)}
+.rank button:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:6px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.log li:first-child{border-top:none}.log .d{font:700 13px var(--mono);color:var(--muted)}.log .km{font:700 13px var(--mono);color:var(--accent-ink)}
+.src{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+.src a{color:var(--accent-ink)}
+.swipe{text-align:center;font:700 12px var(--body);color:var(--muted);animation:up 1.6s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-5px)}}
+.pic{width:clamp(96px,26vw,130px);flex:none}
+.pic .tw{animation:tw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.pic .tw.b{animation-delay:.6s}
+@keyframes tw{50%{transform:scale(.5);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.swipe,.pic .tw{animation:none}}
+</style></head><body>
+<div class="app">
+  <header class="bar">
+    <nav class="chips" id="chips" aria-label="거르기"></nav>
+    <div class="prog"><span id="pos">01 / 01</span><div class="track"><i id="track"></i></div><span id="tried">써봄 0</span></div>
+  </header>
+  <main class="feed" id="feed" tabindex="-1"></main>
+</div>
+<script>
+{
+/* ── 일일 보고 기록. 매일 예약 작업이 맨 아래 표시 위에 하루치를 덧붙입니다. ── */
+const REPORTS = [
+ {d:'12.05', n:69, title:'첫 정밀 점검: 새 기능 69개', note:'지난 「숨은 기능 쇼츠」 50개와 겹치지 않는 것만 골랐습니다. 공식 Claude Code 주간 업데이트(2026년 3월~9월)와 11월 신기능 소식, 그리고 주무관님 계정의 세션 25개·아티팩트 18개·예약·커넥터·환경 설정을 직접 확인했습니다.',
+  tiles:[['아티팩트','18','개','Docs 5 · Slides 2 · Sheets 1 · Data 1','hot'],['예약 작업','1','개','가나 테스트만 · 업무용 0','hot'],['커넥터 연결','0','개','Canva 연결하다 멈춤','alert'],['저장된 API 키','0','개','환경도 기본 1개뿐','alert']],
+  top:[['/skill-doctor','스킬 30개+ 중 토큰 먹는 놈 색출'],['자동 이어하기','한도 끝나도 알아서 다시 시작'],['디자인 시스템','핑크 서식을 공식 서식집으로'],['/goal','다 될 때까지 멈추지 않음'],['되감기','실수 직전으로 타임머신']],
+  next:'내일: 휴대폰 앱 전용 기능과 Docs 고급 기능을 더 파 봅니다.'},
+ /*NEXT_REPORT*/
+];
+
+/* ── 기능 카드 [날짜, 분류, 이름, 한 줄 훅, 무엇, 내 업무 예, 이렇게 말하세요, 상태, 나온 때] ──
+   상태: none=기록 없음 · some=흔적만 · used=써봄 · radar=국내·요금제상 아직 */
+const F = [
+ // 입력·단축키
+ ['12.05','입력·단축키','@ 파일 부르기','파일 이름 앞에 @ 하나면 끝','입력창에 @를 치면 폴더 속 파일 목록이 뜨고, 고르면 Claude가 그 파일을 바로 읽습니다. 경로를 설명할 필요가 없습니다.','@사고조사_초안.hwpx 를 불러 요지만 뽑기','@사고조사_초안.hwpx 이거 3줄 요약해줘','none',''],
+ ['12.05','입력·단축키','! 바로 실행','느낌표 = 명령 즉시 실행 + 해설','입력창 맨 앞에 !를 붙이면 Claude를 거치지 않고 명령이 바로 실행되고, 결과가 무슨 뜻인지 설명까지 붙습니다.','공유기 속도 확인 명령을 바로 돌려 결과 해석','! ipconfig','none','26.06'],
+ ['12.05','입력·단축키','@ 다른 세션 부르기','"그 대화에서 한 거" 이름으로 소환','@ 뒤에 다른 세션 이름을 쓰면 그 세션 내용을 끌어옵니다. 다시 설명할 필요가 없습니다.','증감분석 세션의 표 서식을 새 보고서에 그대로','@증감분석 자료 양식 거기서 쓴 표 서식 그대로 써줘','none','26.08'],
+ ['12.05','입력·단축키','Shift+Tab 모드 전환','키 하나로 계획↔자동 왕복','Shift+Tab을 누를 때마다 권한 모드가 바뀝니다. 메뉴를 열 필요가 없습니다.','큰 작업은 계획 모드로 시작했다가 확인 후 자동으로','(입력창에서) Shift+Tab 두세 번','none',''],
+ ['12.05','입력·단축키','Ctrl+R 지난 말 찾기','어제 했던 긴 부탁, 다시 칠 필요 없음','Ctrl+R을 누르고 단어 일부를 치면 예전에 입력한 문장을 찾아 다시 씁니다.','매주 쓰는 "요지보고 2쪽 서식" 부탁 재사용','(입력창에서) Ctrl+R → 요지보고','none',''],
+ ['12.05','입력·단축키','기록 안에서 검색','긴 대화에서 그 숫자 어디 있었지?','대화 기록 보기(Ctrl+O)에서 / 를 누르면 대화 전체를 검색합니다.','긴 사고조사 세션에서 "9건" 찾기','Ctrl+O → / → 9건','none','26.03'],
+ ['12.05','입력·단축키','단축키 내 맘대로','자주 쓰는 동작을 키 하나에','keybindings.json으로 키를 바꾸고 두 단계 연속키(Ctrl+K 다음 S 같은)도 만듭니다.','보내기 키를 Ctrl+Enter로 바꿔 실수 전송 방지','보내기를 Ctrl+Enter로 바꾸고 엔터는 줄바꿈으로 해줘','none',''],
+ ['12.05','입력·단축키','상태줄 꾸미기','화면 맨 아래에 내 계기판','상태줄에 모델, 남은 사용량, 폴더, 시간 등을 항상 띄워 둡니다.','남은 사용량을 늘 보면서 큰 작업 타이밍 조절','/statusline 모델이랑 남은 사용량 보이게 해줘','none',''],
+ // 대화 조종
+ ['12.05','대화 조종','/goal','"다 될 때까지" 멈추지 않는 Claude','완료 조건을 정해 주면 그 조건이 맞을 때까지 여러 턴에 걸쳐 스스로 계속합니다.','요지보고가 2쪽 안에 들어가고 표가 안 깨질 때까지 수정','/goal 요지보고가 A4 2쪽 안에 들어가고 표가 안 깨질 때까지 고쳐','none','26.05'],
+ ['12.05','대화 조종','되감기','실수 직전으로 타임머신','Esc를 두 번 누르거나 /rewind로 이전 시점으로 돌아갑니다. 파일 변경까지 되돌리고, /clear 한 뒤에도 돌아갈 수 있습니다.','폴더 정리가 이상하게 됐을 때 정리 전으로','/rewind','none','26.06'],
+ ['12.05','대화 조종','여기까지 요약','앞부분만 압축, 뒤는 그대로','되감기 메뉴의 「여기까지 요약」으로 오래된 앞부분만 줄여 맥락 공간을 확보합니다.','긴 감사 대비 세션을 이어 쓰기','Esc 두 번 → 지점 선택 → 여기까지 요약','none','26.05'],
+ ['12.05','대화 조종','/compact 지시','줄이되 "이건 꼭 남겨"','대화를 압축할 때 무엇을 남길지 말로 지정합니다.','결정된 표 서식과 수치만 남기고 압축','/compact 확정된 표 서식이랑 수치만 남겨','none',''],
+ ['12.05','대화 조종','/context','머릿속 얼마나 찼나 그림으로','지금 대화가 맥락 창을 얼마나 쓰는지, 무엇이 많이 차지하는지 칸 그림으로 보여 줍니다.','답이 흐려질 때 원인 확인','/context','none',''],
+ ['12.05','대화 조종','/fork','대화를 복사해서 다른 길로','지금까지 대화를 그대로 복사한 새 세션을 뒤에서 돌립니다. 원래 대화는 계속 씁니다.','같은 자료로 서장 보고용/교육용 두 버전 동시에','/fork 이 내용으로 교육용 버전도 만들어줘','none','26.07'],
+ ['12.05','대화 조종','/cd','하던 대화 그대로 폴더만 이사','대화를 끊지 않고 작업 폴더를 바꿉니다.','바탕화면 작업 중 D드라이브 자료 폴더로 이동','/cd D:\\업무\\2026 사고조사','none','26.06'],
+ ['12.05','대화 조종','/resume','PC에서 하던 걸 데스크톱 앱에서','지난 세션을 목록에서 골라 이어 갑니다. 터미널에서 시작한 세션을 데스크톱 앱에서 그대로 이어받을 수 있습니다.','터미널에서 시작한 자동화를 앱 화면에서 마무리','/resume','some','26.08'],
+ ['12.05','대화 조종','/export','대화 통째로 파일 저장','지금 대화를 텍스트 파일로 내보내거나 복사합니다.','사고조사 경위 질의응답을 기록으로 보관','/export','none',''],
+ ['12.05','대화 조종','자동 이어하기','한도 끝나도 알아서 다시 시작','데스크톱 앱에서 사용 한도 카드의 「한도 풀리면 자동 계속」을 체크하면, 끊긴 작업을 한도가 풀리는 즉시 다시 시작합니다.','밤에 긴 자료 정리 걸어 두고 퇴근','(한도 알림 카드) 「Auto-continue when limits reset」 체크','none','26.08'],
+ ['12.05','대화 조종','자리 비운 사이 요약','돌아오면 "그동안 이랬어요"','다른 창을 보다 돌아오면 그사이 무슨 일이 있었는지 짧게 요약해 줍니다. 자동입니다.','회의 다녀와서 진행 상황 한눈에','(자동) 터미널 창으로 돌아오기만 하면 됨','some','26.04'],
+ // 코드
+ ['12.05','코드','/code-review','스크립트 버그를 사람 대신 검사','바뀐 코드에서 실제로 틀린 부분을 찾아 줍니다. --fix를 붙이면 고치기까지 합니다.','check-mimihome 스크립트 오류 점검','/code-review --fix','none','26.05'],
+ ['12.05','코드','/ultrareview','클라우드 버그 사냥단 출동','여러 검사 에이전트가 클라우드에서 버그를 찾아 결과만 돌려줍니다. 미리보기 기능입니다.','중요한 자동화 스크립트 배포 전 정밀 검사','/ultrareview','none','26.04'],
+ ['12.05','코드','/security-review','보안 구멍 점검','개인정보·비밀번호가 새는지, 위험한 명령이 있는지 변경분을 검토합니다.','주소록·연락처 다루는 스크립트 점검','/security-review','none',''],
+ ['12.05','코드','/simplify','지저분한 코드 다이어트','중복을 합치고 쓸데없는 부분을 걷어 내 더 짧고 읽기 쉽게 고칩니다.','예전에 만든 hwpx 변환 스크립트 정리','/simplify','none',''],
+ ['12.05','코드','/diff 실시간 패널','Claude가 고치는 걸 옆에서 생중계','대화 옆에 변경 내용 패널이 열리고 Claude가 고칠 때마다 바로 갱신됩니다.','보고서 HTML 수정 과정을 눈으로 확인','/diff','none','26.09'],
+ ['12.05','코드','/run 실행 확인','만들고 끝이 아니라 켜서 확인','만든 앱이나 페이지를 실제로 실행하고 화면을 찍어 제대로 되는지 봅니다.','만든 점검표 페이지가 폰 화면에서 깨지는지 확인','/run 이 페이지 폰 크기로 열어서 스크린샷 찍어줘','none',''],
+ ['12.05','코드','/init 규칙 파일','폴더마다 "여긴 이렇게 해" 메모','폴더를 분석해 CLAUDE.md 규칙 파일을 만들어 둡니다. 다음부터 Claude가 그 규칙을 먼저 읽습니다.','보고서 폴더에 "글자 15pt, 표는 맑은고딕" 규칙','/init','some',''],
+ ['12.05','코드','작업트리(복사본)','원본은 그대로, 복사본에서 실험','저장소의 안전한 복사본을 따로 만들어 거기서만 실험합니다. 마음에 안 들면 통째로 버리면 됩니다.','스크립트 대수술을 원본 손대지 않고 시험','복사본(worktree) 만들어서 거기서 고쳐봐','none',''],
+ ['12.05','코드','로그 실시간 감시','"끝나면 말해" 대신 계속 지켜봄','Monitor 도구가 로그나 진행 상황을 실시간으로 대화에 흘려보내, 이상이 생기면 바로 반응합니다.','긴 파일 변환이 도중에 멈추는지 감시','이 변환 돌리고 로그 지켜보다가 오류 나면 바로 알려줘','none','26.04'],
+ ['12.05','코드','다이내믹 워크플로','부하 수십~수백 명 동시 지휘','Claude가 스크립트를 짜서 서브에이전트 수십~수백 개를 한꺼번에 돌립니다.','5년치 사고 기록 수백 건을 건별로 분류','사고 기록 파일마다 서브에이전트 하나씩 붙여서 원인 분류해줘','none','26.05'],
+ ['12.05','코드','PR 자동 수정','깃허브 지적 들어오면 알아서 고침','풀 리퀘스트를 지켜보다 리뷰 댓글이나 테스트 실패가 오면 Claude가 고쳐서 다시 올립니다.','work-test 저장소 변경 관리','/autofix-pr','none','26.04'],
+ // 자동화+
+ ['12.05','자동화+','한 번짜리 알림 예약','"3시간 뒤에 다시 물어봐"','같은 세션으로 정해진 시각에 메시지를 한 번 보내 다시 일을 잇게 합니다. 반복 예약과 달리 한 번만 울립니다.','결재 올린 뒤 오후 4시에 회신 확인','오후 4시에 이 결재 건 다시 확인하라고 알려줘','none',''],
+ ['12.05','자동화+','세션끼리 연락','Claude가 다른 Claude에게 업무 연락','한 세션이 다른 세션에 결과나 지시를 메시지로 넘깁니다.','조사 세션이 끝나면 보고서 세션에 결과 전달','조사 끝나면 보고서 세션에 결과 보내줘','none','26.08'],
+ ['12.05','자동화+','아티팩트 구독','페이지가 바뀌면 Claude가 깸','아티팩트가 새 버전으로 바뀌면 그 소식이 세션으로 들어와 Claude가 바로 반응합니다.','팀원이 점검표를 고치면 요약해서 알려주기','안전점검표 아티팩트 바뀌면 나한테 요약해줘','none',''],
+ ['12.05','자동화+','/team-onboarding','내 세팅을 동료 교육 자료로','내가 쓰는 스킬·설정을 다른 사람이 따라 할 수 있는 안내서로 묶어 줍니다.','팀원에게 안전영향평가 스킬 사용법 전수','/team-onboarding','none','26.04'],
+ // 화면·앱
+ ['12.05','화면·앱','/powerup','Claude가 직접 하는 실습 강의','화면에서 따라 하는 대화형 강좌입니다. 기능을 직접 눌러 보며 배웁니다.','이 페이지 기능들을 손으로 익히기','/powerup','none','26.04'],
+ ['12.05','화면·앱','/radio','일하면서 듣는 Claude FM','작업하면서 로파이 음악 라디오를 틉니다. 진짜 들어 있는 기능입니다.','야간 보고서 작업 BGM','/radio','none','26.07'],
+ ['12.05','화면·앱','/doctor','설정 건강검진 + 자동 수리','설치·설정 문제를 진단하고 고칠 수 있는 건 고쳐 줍니다. /checkup도 같습니다.','"Claude가 이상해요" 할 때 먼저','/doctor','none','26.07'],
+ ['12.05','화면·앱','/skill-doctor','스킬 30개+ 중 토큰 먹는 놈 색출','스킬마다 맥락을 얼마나 차지하는지, 얼마나 자주 쓰이는지 보여 줍니다. 안 쓰는 무거운 스킬을 정리할 수 있습니다.','스킬 정리해서 한도 아끼기','/skill-doctor','none','26.09'],
+ ['12.05','화면·앱','/usage 상세','한도를 누가 먹었나','플랜 한도를 스킬·서브에이전트·플러그인·연결별로 나눠 보여 줍니다.','한도가 빨리 닳는 원인 찾기','/usage','none','26.05'],
+ ['12.05','화면·앱','패널 떼어내기','창 하나를 모니터 두 개로','데스크톱 앱의 패널(미리보기, 터미널 등)을 따로 창으로 떼어 두고, 다시 붙일 수 있습니다.','보고서 미리보기는 큰 모니터, 대화는 노트북','(데스크톱 앱 패널 메뉴) 새 창으로 떼어내기','none','26.09'],
+ ['12.05','화면·앱','클라우드가 내 PC 폴더 빌리기','폰에서 시킨 일이 집 PC 파일로','클라우드 세션이 내 컴퓨터의 공유 폴더에 접속해 그 안에서 작업합니다. 데스크톱 앱 설정에서 폴더를 등록해 둡니다.','출동 중 폰으로 PC의 보고서 폴더 정리','내 PC 보고서 폴더 연결해서 이번 주 파일 목록 보여줘','some',''],
+ // 연결
+ ['12.05','연결','Canva 연결 마무리','시작만 하고 멈춘 연결 1개','Canva 커넥터가 설치만 되고 연결이 끝나지 않았습니다. 마치면 Claude가 Canva 디자인을 찾고 만들고 내보냅니다.','안전교육 포스터를 Canva로 바로','Canva 연결 마저 하고 겨울철 안전 포스터 만들어줘','some',''],
+ ['12.05','연결','앱이 Claude 안에서 열림','Claude 창 안에서 다른 앱 화면 조작','11월부터 일부 연결 앱이 대화 안에서 직접 열립니다(인터랙티브 커넥터). 웹·데스크톱부터 순차 적용 중입니다.','Canva 디자인을 대화 안에서 바로 수정','(커넥터 연결 후) 대화 안에서 열어줘','none','26.11'],
+ ['12.05','연결','API 키 안전 보관','키를 채팅에 붙이지 않고 저장','외부 서비스 키를 안전한 입력창으로 받아 환경에 저장합니다. Claude도 값을 볼 수 없습니다.','공공데이터포털 기상·재난 API 연결','공공데이터포털 API 쓰고 싶어, 키 저장 창 띄워줘','none',''],
+ ['12.05','연결','작업 환경 만들기','업무용 / 생활용 환경 분리','클라우드 세션의 허용 사이트·설치 도구·시작 스크립트를 묶어 환경으로 저장합니다. 지금은 기본 환경 1개뿐입니다.','업무 자료 사이트만 열린 「업무」 환경','업무용 클라우드 환경 따로 만들어줘','some',''],
+ ['12.05','연결','Docs → 구글 문서','같이 고친 문서를 구글 문서로','Claude Docs 문서를 Word·PDF·마크다운뿐 아니라 구글 문서로도 내보냅니다.','회의록을 구글 문서로 넘겨 공유','이 Docs 회의록 구글 문서로 내보내줘','none',''],
+ ['12.05','연결','다른 AI 기억 가져오기','ChatGPT가 알던 나를 Claude로','다른 AI에서 내보낸 기억을 Claude 기억으로 옮깁니다. 내용은 하나씩 확인하며 추가합니다.','예전 AI에 쌓인 업무 배경 옮기기','ChatGPT 기억 내보낸 거 Claude로 가져와줘','none',''],
+ ['12.05','연결','내 비공개 저장소','만든 자료를 영구 금고에','깃허브에 나만 보는 저장소를 만들어 아티팩트 원본 HTML을 버전별로 보관합니다.','차계부·보고서 HTML 원본 백업','내 비공개 저장소 하나 만들어서 아티팩트 원본 백업해줘','some',''],
+ ['12.05','연결','슬랙 속 Claude','팀 채팅방에 Claude 초대','슬랙 채널·스레드에서 Claude를 불러 일을 시킵니다(Claude Tag). 조직에서 슬랙을 쓸 때 해당됩니다.','팀 채널에서 회의 결정사항 정리','(슬랙에서) @Claude 이 스레드 결정사항 정리해줘','radar',''],
+ // 모델
+ ['12.05','모델','모델 4형제','Haiku · Sonnet · Opus · Fable','지금 Claude 5 가족은 Haiku 5.5(빠르고 쌈), Sonnet 5.5(균형), Opus 5.5(이 세션), Fable 5.2(11월 신규)입니다. 일 무게에 맞게 고릅니다.','오타 정리는 Haiku, 원인분석은 Opus','/model','some','26.11'],
+ ['12.05','모델','100만 토큰 맥락','두꺼운 지침서를 통째로','최신 모델은 맥락 창이 100만 토큰입니다. 수백 쪽 규정집을 쪼개지 않고 한 번에 넣습니다.','소방 관련 지침 묶음 전체에서 근거 찾기','이 지침 PDF 전부 읽고 출동 중 안전관리 조항만 뽑아줘','none','26.07'],
+ ['12.05','모델','기본 모델 정하기','새 세션은 항상 이 모델로','/config로 기본 모델을 정해 두면 새 세션이 늘 그 모델로 시작합니다.','가벼운 생활 질문은 Sonnet 기본','/config model=sonnet','none','26.06'],
+ // 만들기
+ ['12.05','만들기','디자인 시스템','핑크 서식을 공식 서식집으로','색·글꼴·여백·부품을 한 곳에 정리한 서식집 아티팩트입니다. 다음부터 모든 페이지가 이 서식을 그대로 따릅니다.','핑크 카드 서식을 「주무관 서식집」으로 고정','내 핑크 카드 서식으로 디자인 시스템 만들어줘','none',''],
+ ['12.05','만들기','디자인 캔버스','포스터 시안 여러 장을 한 판에','여러 시안을 캔버스에 나란히 놓고 비교·수정합니다. 포스터, 초대장, SNS 이미지에 맞습니다.','안전 캠페인 포스터 시안 3종 비교','겨울철 화재예방 포스터 시안 3개 캔버스에 만들어줘','none',''],
+ ['12.05','만들기','/design','시안 고르면 그대로 구현','디자인 시안 여러 개를 먼저 그리고, 고른 것을 실제 페이지로 만듭니다. 미리보기 기능입니다.','상황판 화면 시안 고르고 구현','/design 훈련 상황판 화면 시안 3개','none','26.08'],
+ ['12.05','만들기','Docs 차트·다이어그램','문서 안에 살아 있는 차트','Docs 문서에 데이터 차트와 흐름도를 넣고, 탭으로 장을 나눕니다.','사고조사 보고서에 월별 추이 차트와 경위 흐름도','이 Docs 보고서에 연도별 사고 차트랑 경위 흐름도 넣어줘','none',''],
+ ['12.05','만들기','아티팩트 고정·폴더','18개 아티팩트 서랍 정리','자주 여는 아티팩트를 고정하고 폴더로 묶습니다.','차계부·가계부는 「생활」, 보고서는 「업무」','차계부랑 가계부 고정하고 업무 아티팩트는 업무 폴더로 옮겨줘','none',''],
+ ['12.05','만들기','Claude가 화면 직접 확인','만든 페이지를 Claude가 눈으로 검사','아티팩트를 실제 뷰어로 열어 스크린샷을 찍고 오류를 읽어, 깨진 곳을 스스로 찾습니다.','폰에서 표가 잘리는지 확인','이 아티팩트 폰 화면으로 열어서 깨지는 곳 확인해줘','none',''],
+ ['12.05','만들기','링크 미리보기 그림','카톡에 링크 보낼 때 대표 사진','아티팩트 링크를 공유할 때 뜨는 대표 이미지를 직접 정합니다.','교육 자료 링크에 표지 그림','이 페이지 링크 미리보기 그림 만들어줘','none',''],
+ // 관리
+ ['12.05','관리','/config 말로 설정','설정 파일 안 열고 한 줄로','/config 항목=값 으로 어떤 설정이든 바로 바꿉니다. 폰 원격 제어에서도 됩니다.','폰에서 기본 모드 바꾸기','/config 로 기본 권한 모드를 계획 모드로 바꿔줘','none','26.06'],
+ ['12.05','관리','안전 모드로 켜기','꼬였을 때 맨몸으로 시작','--safe-mode로 켜면 스킬·훅·플러그인을 모두 끈 상태로 시작해 문제 원인을 가려냅니다.','설정 바꾼 뒤 이상할 때','claude --safe-mode','none','26.06'],
+ ['12.05','관리','/feedback','버그 신고서를 Claude가 대신','문제가 생기면 Claude가 신고서를 써 주고, 나는 확인만 하고 보냅니다.','아티팩트가 안 열릴 때 신고','/feedback','none','26.08'],
+ ['12.05','관리','세션 이름표·태그','25개 세션에 꼬리표','세션 제목을 바꾸고 태그를 붙여 묶습니다. 지금 태그 붙은 세션은 0개입니다.','#차 #돈 #업무 태그로 찾기','최근 세션들에 업무/생활/차 태그 붙여줘','none',''],
+ ['12.05','관리','시크릿 대화','기억에도 기록에도 안 남게','기록·기억에 남기지 않는 대화를 엽니다. 민감한 상담에 씁니다.','가족 건강 상담','(claude.ai 새 대화) 시크릿 아이콘','none',''],
+ ['12.05','관리','음성 대화','운전 중 말로 묻고 듣기','폰 앱에서 말로 대화하고 Claude가 목소리로 답합니다.','출근길 운전 중 오늘 보고 정리','(Claude 앱 입력창) 음성 버튼','none',''],
+ ['12.05','관리','내 문체 학습','내가 쓴 글 3편 → 내 말투 장착','글 샘플을 올려 나만의 글쓰기 스타일을 만들고, 대화마다 골라 씁니다.','서장 보고 문체 그대로 초안','(스타일 메뉴) 스타일 만들기 → 예전 보고서 붙여넣기','none',''],
+ ['12.05','관리','프로젝트(지식 상자)','자료를 한 번만 올리면 계속 기억','claude.ai 프로젝트에 지침과 자료를 넣어 두면 그 안의 모든 대화가 그것을 바탕으로 답합니다.','「안전지원팀」 프로젝트에 규정·서식 넣기','안전지원팀 프로젝트 만들고 규정 파일 넣어줘','none',''],
+ // 신기능 레이더
+ ['12.05','신기능 레이더','Claude 회의 참석','화상회의에 Claude가 참석자로','회의에 Claude를 넣으면 대화 중에 할 일을 정리하고 작업을 진행합니다. 11월 베타, Team·Enterprise 요금제 대상입니다.','소방서 영상회의 결정사항 즉시 정리','(Team 요금제일 때) 회의에 Claude 추가','radar','26.11'],
+ ['12.05','신기능 레이더','개인 재무 연결','통장 연결해서 지출 상담','금융 계좌를 연결해 잔액·지출·청구 예정을 묻는 베타입니다. 현재 미국 사용자만 됩니다.','(국내 출시 시) 가계부 자동화','국내 출시되면 알려줘','radar','26.11'],
+ /*NEXT_DAY*/
+];
+
+const CATS=['입력·단축키','대화 조종','코드','자동화+','화면·앱','연결','모델','만들기','관리','신기능 레이더'];
+const LBL={none:'안 써봄',some:'흔적만',used:'써봄',radar:'아직 대상 아님'};
+const latest=REPORTS[REPORTS.length-1];
+const feed=document.getElementById('feed'),chips=document.getElementById('chips');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const store={get(){try{return JSON.parse(localStorage.getItem('cd-tried')||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem('cd-tried',JSON.stringify(a))}catch(e){}}};
+let tried=new Set(store.get());
+let cur='오늘';
+
+function digits(n,unit){const c=el('div','cells');String(n).padStart(2,'0').split('').forEach(d=>c.append(el('span',null,d)));c.append(el('small',null,unit));return c}
+
+function heroCard(){
+  const s=el('section','card');
+  const top=el('div','top');top.append(el('span',null,'Claude 데일리 정비 기록 · 26.'+latest.d),el('span',null,'Day '+REPORTS.length));
+  const head=el('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px';
+  const ht=el('div');ht.append(el('h1',null,latest.title));
+  head.append(ht);
+  head.insertAdjacentHTML('beforeend','<svg class="pic" viewBox="0 0 140 110" aria-hidden="true"><rect x="22" y="14" width="96" height="84" rx="16" fill="#fff" stroke="#F6C4D8" stroke-width="2"/><rect x="34" y="28" width="72" height="10" rx="5" fill="#FF4F9A"/><rect x="34" y="46" width="52" height="7" rx="3.5" fill="#FFC2DA"/><rect x="34" y="60" width="62" height="7" rx="3.5" fill="#FFE0EC"/><circle cx="96" cy="80" r="12" fill="#4A1230"/><path d="M90 80l4 4 8-8" stroke="#FFC2DA" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="tw" d="M14 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FF4F9A"/><path class="tw b" d="M128 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFB3D1"/></svg>');
+  const odo=el('div','odo');odo.setAttribute('aria-label','오늘 발견 '+latest.n+'개');
+  const lab=el('div','lab');lab.append(el('b',null,'오늘 발견한 기능'),document.createTextNode('누적 '+F.length+'개 · 지난 쇼츠와 안 겹침'));
+  odo.append(lab,digits(latest.n,'개'));
+  const tiles=el('div','tiles');
+  latest.tiles.forEach(([k,v,u,sub,cls])=>{const t=el('div','tile '+(cls||''));const vv=el('span','v',v);vv.append(el('small',null,u));t.append(el('span','k',k),vv,el('span','s',sub));tiles.append(t)});
+  s.append(top,head,el('p','spec',latest.note),odo,tiles,el('p','swipe','▲ 위로 밀어서 한 장씩'));
+  return s;
+}
+function topCard(){
+  const s=el('section','card');
+  const top=el('div','top');top.append(el('span',null,'오늘의 TOP 5'),el('span',null,'26.'+latest.d));
+  const box=el('div','box'),ol=el('ol','rank');
+  latest.top.forEach(([t,why],i)=>{const li=el('li');li.append(el('span','n',i+1));const b=el('button');b.type='button';b.append(el('b',null,t),el('span',null,why));
+    b.addEventListener('click',()=>{const c=feed.querySelector('[data-name="'+CSS.escape(t)+'"]');if(c)c.scrollIntoView({behavior:'smooth'})});li.append(b);ol.append(li)});
+  box.append(ol);
+  const used={};F.forEach(f=>{used[f[7]]=(used[f[7]]||0)+1});
+  const tiles=el('div','tiles');
+  [['안 써봄',used.none||0,'alert'],['흔적만',used.some||0,'hot'],['써봄',used.used||0,''],['아직 대상 아님',used.radar||0,'']].forEach(([k,v,c])=>{const t=el('div','tile '+c);const vv=el('span','v',String(v));vv.append(el('small',null,'개'));t.append(el('span','k',k),vv);tiles.append(t)});
+  s.append(top,el('h2',null,'당장 효과 큰 5개'),box,tiles,el('p','spec','제목을 누르면 그 카드로 갑니다. '+latest.next));
+  return s;
+}
+function logCard(){
+  const s=el('section','card');
+  const top=el('div','top');top.append(el('span',null,'정비 기록부'),el('span',null,'매일 아침 자동 추가'));
+  const box=el('div','box');const ul=el('ul','log');
+  [...REPORTS].reverse().forEach(r=>{const li=el('li');li.append(el('span','d',r.d),el('span',null,r.title),el('span','km','+'+r.n));ul.append(li)});
+  box.append(el('h3',null,'날짜별 발견'),ul);
+  const src=el('p','src');src.innerHTML='출처: <a href="https://code.claude.com/docs/en/whats-new">Claude Code 주간 업데이트</a>(2026.3~9), <a href="https://techcrunch.com/2026/11/10/anthropic-launches-claude-meetings-to-turn-workplace-discussions-into-plans-and-tasks/">TechCrunch 11.10</a>, 11월 업데이트 정리 기사, 주무관님 계정 기록(세션·아티팩트·예약·커넥터·환경). 「아직 대상 아님」은 요금제나 지역 때문에 지금은 못 쓰는 기능입니다.';
+  s.append(top,el('h2',null,'매일 새 기능이 쌓입니다'),box,src);
+  return s;
+}
+function featureCard(f,i){
+  const [d,cat,name,hook,what,ex,say,st,since]=f;
+  const s=el('section','card');s.dataset.name=name;
+  const top=el('div','top');top.append(el('span',null,cat+' · '+(i+1)),el('span',null,'26.'+d+' 발견'));
+  const bd=el('div','badges');bd.append(el('span','stat '+st,LBL[st]));if(since)bd.append(el('span','stat since',since+' 추가'));
+  const box=el('div','box'),dl=el('dl');dl.append(el('dt',null,'이런 것'),el('dd',null,what),el('dt',null,'내 업무'),el('dd',null,ex));box.append(dl);
+  const sy=el('div','say');const q=el('q',null,say);sy.append(el('span','lab','이렇게 말하세요'),q);
+  const acts=el('div','acts');
+  const cp=el('button','btn','복사');cp.type='button';
+  cp.addEventListener('click',()=>{const ok=()=>{cp.textContent='✓ 복사됨';setTimeout(()=>cp.textContent='복사',1500)};const sel=()=>{const r=document.createRange();r.selectNodeContents(q);const g=getSelection();g.removeAllRanges();g.addRange(r)};try{navigator.clipboard.writeText(say).then(ok,sel)}catch(e){sel()}});
+  const tb=el('button','btn');tb.type='button';
+  const paint=()=>{const on=tried.has(name);tb.classList.toggle('on',on);tb.textContent=on?'✓ 써봤어요':'써봤어요';tb.setAttribute('aria-pressed',String(on))};paint();
+  tb.addEventListener('click',()=>{tried.has(name)?tried.delete(name):tried.add(name);store.set([...tried]);paint();updTried()});
+  acts.append(cp,tb);
+  s.append(top,bd,el('h2',null,name),el('p','hook',hook),box,sy,acts);
+  return s;
+}
+const FILTERS=['오늘','전체','TOP 5','안 써본 것',...CATS];
+FILTERS.forEach(c=>{const b=el('button',null,c);b.type='button';b.addEventListener('click',()=>{cur=c;render()});chips.append(b)});
+function render(){
+  [...chips.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===cur)));
+  feed.textContent='';
+  if(cur==='오늘'||cur==='전체')feed.append(heroCard(),topCard());
+  if(cur==='TOP 5')feed.append(topCard());
+  F.forEach((f,i)=>{const ok=cur==='전체'||(cur==='오늘'&&f[0]===latest.d)||f[1]===cur||(cur==='TOP 5'&&latest.top.some(t=>t[0]===f[2]))||(cur==='안 써본 것'&&f[7]==='none'&&!tried.has(f[2]));if(ok)feed.append(featureCard(f,i))});
+  if(cur==='오늘'||cur==='전체')feed.append(logCard());
+  feed.scrollTop=0;updPos();
+}
+const posEl=document.getElementById('pos'),track=document.getElementById('track'),triedEl=document.getElementById('tried');
+function updPos(){const n=feed.children.length;const i=Math.min(n,Math.round(feed.scrollTop/(feed.clientHeight||1))+1);posEl.textContent=String(i).padStart(2,'0')+' / '+String(n).padStart(2,'0');track.style.width=(n?i/n*100:0)+'%'}
+function updTried(){triedEl.textContent='써봄 '+tried.size}
+feed.addEventListener('scroll',updPos,{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();feed.scrollBy({top:feed.clientHeight,behavior:'smooth'})}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();feed.scrollBy({top:-feed.clientHeight,behavior:'smooth'})}
+});
+render();updTried();
+}
+</script>
+</body></html>
