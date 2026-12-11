@@ -5,5 +5,5 @@ src="$(cd "$(dirname "$0")" && pwd)"; dst="$HOME/.claude"
 mkdir -p "$dst/agents" "$dst/skills"
 cp "$src"/.claude/agents/*.md "$dst/agents/"
 cp -r "$src"/.claude/skills/* "$dst/skills/"
-if grep -q "에이전트 조직도" "$dst/CLAUDE.md" 2>/dev/null; then echo "조직도 이미 있음"; else printf '\n' >> "$dst/CLAUDE.md"; cat "$src/CLAUDE.md" >> "$dst/CLAUDE.md"; echo "조직도 추가"; fi
+if grep -q "<!-- agent-team -->" "$dst/CLAUDE.md" 2>/dev/null; then echo "조직도 이미 있음"; else printf '\n' >> "$dst/CLAUDE.md"; cat "$src/CLAUDE.md" >> "$dst/CLAUDE.md"; echo "조직도 추가"; fi
 echo "설치 완료"
